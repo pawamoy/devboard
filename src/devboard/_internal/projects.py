@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, ClassVar
 from git import Commit, GitCommandError, Head, Repo, TagReference
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Generator
 
 
 @dataclass
@@ -200,7 +200,7 @@ class Project:
         raise ValueError(f"Cannot infer default branch for repo {self.name}")
 
     @contextmanager
-    def checkout(self, branch: str | None) -> Iterator[None]:
+    def checkout(self, branch: str | None) -> Generator[None]:
         """Checkout branch, restore previous one when exiting."""
         if not branch:
             yield
@@ -285,7 +285,7 @@ class Project:
         self._path_lock().release()
 
     @contextmanager
-    def locked(self) -> Iterator[bool]:
+    def locked(self) -> Generator[bool]:
         """Try to lock the project path and release it when the context exits."""
         acquired = self.lock()
         try:

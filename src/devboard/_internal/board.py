@@ -400,7 +400,7 @@ class Column(Container, ModalMixin, NotifyMixin, Generic[_ItemT]):
     @property
     def table(self) -> DataTable[_ItemT]:
         """Data table."""
-        return cast("DataTable[_ItemT]", self.query_one("#table", DataTable))
+        return self.query_one("#table", DataTable)
 
     def update(self) -> None:
         """Update the column (ask the app to recompute its data)."""
@@ -608,7 +608,7 @@ def rows_action(
 class Board:
     """A set of columns and the policies used to refresh their items."""
 
-    BINDINGS: ClassVar = [
+    BINDINGS: ClassVar[list[Binding | tuple[str, str, str]]] = [
         Binding("question_mark", "show_help", "Help"),
         # Keep Ctrl+C available for exit when text is selected.
         Binding("ctrl+c", "exit", "Exit", priority=True),

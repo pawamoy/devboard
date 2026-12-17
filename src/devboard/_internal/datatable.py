@@ -31,7 +31,7 @@ from textual.widgets import DataTable
 from textual.widgets.data_table import CellDoesNotExist, DuplicateKey, RowDoesNotExist, RowKey
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator
+    from collections.abc import Callable, Generator, Iterable, Iterator
 
     from textual.app import App
 
@@ -393,7 +393,7 @@ class SelectableRowsDataTable(DataTable, Generic[_ItemT]):
             yield self.ROW(table=self, key=key)
 
     @contextmanager
-    def _associate_rows(self, item: _ItemT) -> Iterator[None]:
+    def _associate_rows(self, item: _ItemT) -> Generator[None]:
         """Associate rows added in this context with their source item."""
         previous_item = self._associated_item
         self._associated_item = item
