@@ -114,6 +114,19 @@ def test_action_refreshes_items_in_target_columns(
             await asyncio.wait_for(app.workers.wait_for_complete(), timeout=5)
 
             expected_items = [] if scope == "empty" else [1, 2]
+            expected_cached = (
+                ["Updated existing"] if scope == "empty" else ["Updated 1", "Updated 2", "Updated existing"]
+            )
+
+            async def wait_for_cached_rows() -> None:
+                # A finishing worker can start another after wait_for_complete takes its snapshot.
+                while True:
+                    cached = cache._load("row-refresh")
+                    if cached is not None and sorted(row["cells"][0] for row in cached["1"]) == expected_cached:
+                        return
+                    await pilot.pause()
+
+            await asyncio.wait_for(wait_for_cached_rows(), timeout=5)
             assert sorted(target.scanned) == expected_items
             assert sorted(board.prepared) == [("normal", number) for number in expected_items]
             assert sorted(row.item.number for row in target.table.selected_rows) == [3]
@@ -132,11 +145,6 @@ def test_action_refreshes_items_in_target_columns(
                     ["Updated existing"],
                 ]
 
-            cached = cache._load("row-refresh")
-            assert cached is not None
-            assert sorted(row["cells"][0] for row in cached["1"]) == (
-                ["Updated existing"] if scope == "empty" else ["Updated 1", "Updated 2", "Updated existing"]
-            )
 
     asyncio.run(run_test())
 
